@@ -29,3 +29,43 @@ Do not reuse large paragraphs of provider prose; short factual paraphrases, link
 - [Sitemap report](https://support.google.com/webmasters/answer/7451001?hl=en) and [sitemap creation](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap): submit a real accessible sitemap address; success is fetching/parsing rather than indexing. A sitemap isn't mandatory for a small well-linked site. Use final public URLs, excluding previews/private content.
 - [URL Inspection](https://support.google.com/webmasters/answer/9012289?hl=en): stored index information differs from a live test; requests/live tests do not guarantee indexing or ranking. Record pending states and revisit Pages/Indexing and Performance later.
 - [SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide): basic titles, descriptions, internal links and crawlability; advanced campaigns outside current scope. No Google account or live verification/indexing request was performed during implementation.
+
+
+## eRecht24 legal texts (guide 3, `/[lang]/guides/legal-texts`) — reviewed 2026-12-06
+
+Read on e-recht24.de on 2026-12-06. No account was created and no generator was filled in during implementation; nothing was bought.
+
+- [Impressum generator](https://www.e-recht24.de/impressum-generator.html): free and anonymous, for all websites and company forms. Delivered as a download. The email address must be shown as plain text; a mailto link alone isn't enough. No source-note requirement found.
+- [Privacy policy generator](https://www.e-recht24.de/muster-datenschutzerklaerung.html): free; delivers text and HTML. **Not confirmed:** whether an email address is required, exactly which services the free version covers, and whether Cloudflare can be selected (Cloudflare was only seen in the scanner's service list). The guide therefore tells the AI to stop and say so honestly when a service is missing.
+- [Premium plans](https://www.e-recht24.de/mitglieder/tarife-fuer-webseitenbetreiber/): businesses only (AGB §1.5 excludes consumers). Shown prices Basic 30 €/15 €, Business 80 €/40 €, Enterprise 180 €/90 €, Ultimate 1,600 €/800 € a month; reading the higher figure as monthly and the lower as the 12-month term is our inference. Auto-renewing. The page only states "from 15 € a month on a yearly term" and tells visitors to check the current price.
+- Premium includes an update service (notice by email or in the update area; the member must update the website, AGB §6.2/§10), Projekt-Manager, a "Rechtstexte Aktualisierung" plugin for WordPress/Joomla/Typo3/Contao/HTML-php (how that works on a static site is unclear, so the guide doesn't rely on it), a cookie tool and a scanner.
+- **After cancelling, Premium texts must be removed from the website** (usage rights end, AGB §4.2); updates and plugins stop. The guide warns before cancelling and tells the user to replace the texts first. [Cancellation](https://www.e-recht24.de/erecht24-premium-kuendigen.html): the AGB says web form, the FAQ says plain email (conflict, not resolved).
+- Abmahnschutz only covers unchanged texts that were updated promptly; hand edits void it. The two pricing pages disagree on whether Basic includes it, so the guide says "depending on the plan". Hence the rule: the AI copies texts word for word and changes only the surrounding HTML.
+- No API/SDK/webhook found on e-recht24.de (GitHub and Packagist not checked). The guide uses copy/paste and the browser, not an integration.
+- eRecht24 itself: "no template or generator can replace the precise work of a lawyer"; AGB §1.3 – no individual legal advice. The guide repeats this, is limited to businesses in Germany, and says honestly that shops need more (terms, withdrawal notice).
+- DIY with AI is not affiliated with eRecht24 and gets no commission; the page says so.
+
+
+## Google Ads / SEA (guide 4, `/[lang]/guides/google-ads`) — reviewed 2026-12-06
+
+Google Ads Help pages read on 2026-12-06. No account was created, nothing was booked or paid during implementation.
+
+- [Create an account](https://support.google.com/google-ads/answer/6366720): sign-up = business info, goals/budget, payment details; an account can be created without a campaign. A small refundable prepayment may be requested. Account type (organization/individual) is fixed once the account exists ([conversion overview](https://support.google.com/google-ads/answer/1722022)).
+- [Budgets](https://support.google.com/google-ads/answer/10486536): daily spending limit = 2 × average daily budget, monthly limit = 30.4 × average daily budget; never billed above the limits.
+- [First campaign](https://support.google.com/google-ads/answer/6366743): Display Network is opted in by default and must be unticked; ad review takes about a day; campaigns can be paused any time. Search partners: opt-out in Search campaigns **not confirmed**, so the prompt says "if the option is offered".
+- [Location options](https://support.google.com/google-ads/answer/1722043): Google recommends "Presence or interest"; "Presence" = people in the area. The guide deliberately uses "Presence" for local service businesses and explains the difference. Default setting not confirmed.
+- [Match types](https://support.google.com/google-ads/answer/7478529): broad is the default and meant for Smart Bidding; phrase "…", exact […]. Without conversion tracking the guide uses phrase/exact only. [Negative keywords](https://support.google.com/google-ads/answer/2453972) don't match close variants.
+- [Responsive search ads](https://support.google.com/google-ads/answer/7684791): up to 15 headlines (30 chars), 4 descriptions (90 chars), paths 15 chars; pinning not recommended.
+- [Maximize clicks](https://support.google.com/google-ads/answer/6336101) with an optional max CPC limit. [AI Max for Search](https://support.google.com/google-ads/answer/15910187) is an opt-in layer (broad/keywordless matching, text customization, final URL expansion); whether it's on by default for new campaigns is not confirmed, so the prompt says "don't turn it on".
+- Consent: [EU user consent policy](https://www.google.com/about/company/user-consent-policy/) and [obtaining consent](https://support.google.com/google-ads/answer/14009343) – consent needed before the Google tag reads/writes cookies; building a compliant banner/CMP is the advertiser's job. [Consent mode](https://support.google.com/google-ads/answer/10000067) provides no banner. Hence the guide installs **no Google tag** and counts leads cookie-free: a noindex landing page reached only via ads with a tagged mailto subject, plus [call reporting / forwarding numbers](https://support.google.com/google-ads/answer/2382961) (available in Germany). Proper conversion tracking with consent is where the page recommends professional help.
+- [Enhanced conversions for leads](https://support.google.com/google-ads/answer/11021502): not used (needs consent and data terms); note the 2026 move of uploads to the Data Manager API.
+- [Business Profile linking](https://support.google.com/google-ads/answer/13450314): link requests are approved by the profile owner.
+- [Cancel account](https://support.google.com/google-ads/answer/2424604): Admin → Account settings → Account status → Cancel my account; ads stop within 24 h; accrued costs still billed; admin access required.
+- [Advertiser verification](https://support.google.com/adspolicy/answer/9703665): all advertisers will eventually be asked; the account may be paused until done. Documents not checked.
+- Not confirmed: German VAT handling, promotional credit amounts. The page names no prices or credits.
+- The professional-help hint links to https://cekask.in and appears only on the page, never inside a prompt (tested).
+
+
+## Charity list (overview page, `lib/charity.ts`) — checked 2026-12-06
+
+Each organization's own website was read; DZI status from the DZI Spenden-Siegel A–Z list (sections A, B, D, K, O, S, T, U, V, W). DZI ✓: UNICEF Deutschland, SOS-Kinderdörfer weltweit, Ärzte der Welt (and Tafel Deutschland as umbrella). No DZI seal (other transparency proofs as stated on their sites): Welttierschutzgesellschaft, VIER PFOTEN, Deutscher Tierschutzbund, brotZeit, Off Road Kids, Malteser Hilfsdienst, Tafel Düsseldorf, fiftyfifty (fiftyfifty-galerie.de). Not verified and therefore not listed: Tierheim/Tierschutzverein Düsseldorf (sites didn't load), Tiertafel, Kinderprojekt Die Arche (empty page; die-arche.de is a different Munich organization), Bahnhofsmission (404), vet care for homeless people's pets (not found). The share of each done-for-you job (`DONATION_PERCENT`) is set by the owner; while `null` the page says "a share".

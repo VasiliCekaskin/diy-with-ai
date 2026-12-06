@@ -64,3 +64,67 @@ export interface SavedSeoGuide {
   step: SeoStepId;
   done: SeoStepId[];
 }
+
+/* ---------- Guide 3: legal texts with eRecht24 ---------- */
+
+/** eRecht24's free generators, or the paid Premium membership with update notices. */
+export type LegalPlan = 'free' | 'premium';
+/** eRecht24 writes for German law; anywhere else this guide stops. */
+export type LegalCountry = 'de' | 'other';
+
+export interface LegalSituation {
+  os: Os | null;
+  agent: Agent | null;
+  installed: Installed | null;
+  site: SeoSite | null;
+  /** Only asked (and required) when site = 'other'. */
+  platform: Platform | null;
+  country: LegalCountry | null;
+  plan: LegalPlan | null;
+}
+
+export interface LegalAnswered extends AgentSetup {
+  site: SeoSite;
+  platform: Platform | null;
+  country: 'de';
+  plan: LegalPlan;
+}
+
+export type LegalStepId = 'start' | 'agent' | 'audit' | 'texts' | 'keep';
+
+export interface SavedLegalGuide {
+  version: 1;
+  situation: LegalSituation;
+  step: LegalStepId;
+  done: LegalStepId[];
+}
+
+/* ---------- Guide 4: Google Ads (SEA) ---------- */
+
+/** Whether the visitor already has a Google Ads account. */
+export type AdsAccount = 'new' | 'have';
+
+export interface AdsSituation {
+  os: Os | null;
+  agent: Agent | null;
+  installed: Installed | null;
+  site: SeoSite | null;
+  /** Only asked (and required) when site = 'other'. */
+  platform: Platform | null;
+  account: AdsAccount | null;
+}
+
+export interface AdsAnswered extends AgentSetup {
+  site: SeoSite;
+  platform: Platform | null;
+  account: AdsAccount;
+}
+
+export type AdsStepId = 'start' | 'agent' | 'plan' | 'launch' | 'measure';
+
+export interface SavedAdsGuide {
+  version: 1;
+  situation: AdsSituation;
+  step: AdsStepId;
+  done: AdsStepId[];
+}

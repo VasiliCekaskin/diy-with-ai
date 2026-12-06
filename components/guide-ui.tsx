@@ -7,8 +7,13 @@ import {
   FOLDER, agentName, browserTestPrompt, codexBrowserPrompt, freshTerminalSteps, installCommand, modelAdvice, officialLinks,
   openTerminalSteps, restartOptions, startCommand, terminalName, versionCommand,
 } from '@/lib/guide';
+import {
+  demoBrowserTest, demoChromeCommand, demoChromeDownload, demoChromeExtension, demoInstall, demoModel, demoOpenTerminal,
+  demoPrompt, demoRestart, demoStart, demoVersionCheck, type DemoCtx,
+} from '@/lib/demos';
 import { tr } from '@/lib/i18n';
 import type { AgentSetup, Locale } from '@/lib/types';
+import { StepDemo } from './StepDemo';
 
 /* ---------- small building blocks ---------- */
 
@@ -39,8 +44,14 @@ export function CopyBlock({ locale, text, label, kind = 'prompt' }: { locale: Lo
   );
 }
 
-export function Numbered({ items }: { items: React.ReactNode[] }) {
-  return <ol className="do-list">{items.map((item, i) => <li key={i}><span className="do-num" aria-hidden="true">{i + 1}</span><div>{item}</div></li>)}</ol>;
+/** A titled part of a step. `skip` says when someone may skip it, so returning visitors know where to jump. */
+export interface Part { title: string; skip?: string; body: React.ReactNode }
+const isPart = (x: unknown): x is Part => !!x && typeof x === 'object' && 'title' in x && 'body' in x;
+
+export function Numbered({ items }: { items: (React.ReactNode | Part)[] }) {
+  return <ol className="do-list">{items.map((item, i) => <li key={i}><span className="do-num" aria-hidden="true">{i + 1}</span><div>{isPart(item)
+    ? <><h4 className="part-title">{item.title}</h4>{item.skip ? <p className="skip-hint"><span aria-hidden="true">»</span> {item.skip}</p> : null}{item.body}</>
+    : item}</div></li>)}</ol>;
 }
 
 /** Renders **bold** segments from plain copy strings. */
@@ -49,18 +60,18 @@ export function Bold({ text }: { text: string }) {
 }
 
 export function Tip({ children }: { children: React.ReactNode }) {
-  return <p className="tip"><span aria-hidden="true">💡</span><span>{children}</span></p>;
+  return <p className="tip"><span className="tip-mark" aria-hidden="true" /><span>{children}</span></p>;
 }
 
 export type Who = 'ai' | 'you' | 'back' | 'calm' | 'check';
-const whoIcon: Record<Who, string> = { ai: '🤖', you: '🙋', back: '↩️', calm: '😌', check: '✅' };
+const whoLabel: Record<Who, [string, string]> = { ai: ['KI', 'AI'], you: ['Du', 'You'], back: ['KI', 'AI'], calm: ['Ruhig', 'Relax'], check: ['Fertig', 'Done'] };
 
 /** "Ah okay, that's what will happen" — a short preview of what pasting the prompt sets in motion. */
 export function WhatHappens({ locale, items }: { locale: Locale; items: [Who, string][] }) {
   return (
     <div className="what-happens">
       <strong>{tr(locale, 'Was passiert, wenn du den Prompt einfügst?', 'What happens when you paste the prompt?')}</strong>
-      <ul>{items.map(([who, text], i) => <li key={i}><span aria-hidden="true">{whoIcon[who]}</span><span>{text}</span></li>)}</ul>
+      <ul>{items.map(([who, text], i) => <li key={i} className={`who-${who}`}><span className="who" aria-hidden="true">{tr(locale, ...whoLabel[who])}</span><span>{text}</span></li>)}</ul>
     </div>
   );
 }
@@ -68,7 +79,7 @@ export function WhatHappens({ locale, items }: { locale: Locale; items: [Who, st
 export function OldWebsiteWarning({ locale }: { locale: Locale }) {
   return (
     <div className="warning-box" role="note">
-      <strong>{tr(locale, '⚠️ Du hast schon eine Website? Lies das zuerst.', '⚠️ Already have a website? Read this first.')}</strong>
+      <strong>{tr(locale, 'Du hast schon eine Website? Lies das zuerst.', 'Already have a website? Read this first.')}</strong>
       <p>{tr(locale,
         'Wenn deine neue Website auf deiner Domain online geht, ersetzt sie die alte. Deine KI weiß nicht, wie deine alte Website gebaut wurde oder wo sie liegt – deshalb gibt es danach keinen einfachen Weg für sie, zu deiner alten Website zurückzukehren.',
         'When your new website goes live on your domain, it replaces the old one. Your AI doesn’t know how your old website was built or where it lives – so afterwards there’s no easy way for it to get you back to your old website.')}</p>
@@ -82,6 +93,7 @@ export function OldWebsiteWarning({ locale }: { locale: Locale }) {
 /** "Restart your AI": needed after installing tools so the new programs are found. Resume keeps the conversation. */
 export function RestartSession({ locale, s, open = false, folder = FOLDER }: { locale: Locale; s: AgentSetup; open?: boolean; folder?: string }) {
   const name = agentName(s.agent);
+  const ctx: DemoCtx = { locale, os: s.os, agent: s.agent };
   const resume = <CopyBlock locale={locale} kind="command" label={tr(locale, `${name} fortsetzen`, `Resume ${name}`)} text={startCommand(s.os, s.agent, true, folder)} />;
   return (
     <details className="restart" open={open}>
@@ -90,12 +102,13 @@ export function RestartSession({ locale, s, open = false, folder = FOLDER }: { l
         `Wenn neue Programme auf deinem Computer installiert wurden, solltest du ${name} einmal neu starten. Erst dann findet es die neuen Programme zuverlässig. Wähle eine Variante:`,
         `When new programs were installed on your computer, you should restart ${name} once. Only then does it reliably find the new programs. Pick one option:`)}</p>
       <div className="restart-options">
-        {restartOptions(locale, s.os, s.agent).map(option => (
+        {restartOptions(locale, s.os, s.agent).map((option, index) => (
           <div key={option.title} className="restart-option">
             <strong>{option.title}</strong>
             <ol>
               {option.steps.map((step, i) => <li key={i}>{step}{i === option.steps.length - 1 ? resume : null}</li>)}
             </ol>
+            <StepDemo locale={locale} demo={demoRestart(ctx, index === 0 ? 0 : 1, folder)} />
           </div>
         ))}
       </div>
@@ -109,6 +122,7 @@ export function RestartSession({ locale, s, open = false, folder = FOLDER }: { l
 export function AgentStep({ locale, s, folder = FOLDER }: { locale: Locale; s: AgentSetup; folder?: string }) {
   const name = agentName(s.agent);
   const term = terminalName(locale, s.os);
+  const ctx: DemoCtx = { locale, os: s.os, agent: s.agent };
   const start = <CopyBlock locale={locale} kind="command" label={tr(locale, `In ${term} einfügen und Enter drücken`, `Paste into ${term} and press Enter`)} text={startCommand(s.os, s.agent, false, folder)} />;
   const model = modelAdvice(locale, s.agent);
   const modelItem = (
@@ -120,6 +134,7 @@ export function AgentStep({ locale, s, folder = FOLDER }: { locale: Locale; s: A
         <li className="model-no"><span aria-hidden="true">✗</span><Bold text={model.avoid} /></li>
       </ul>
       <span className="muted">{tr(locale, 'Das musst du nur einmal machen.', 'You only need to do this once.')}</span>
+      <StepDemo locale={locale} demo={demoModel(ctx, folder)} />
     </>
   );
   const check = (
@@ -135,52 +150,74 @@ export function AgentStep({ locale, s, folder = FOLDER }: { locale: Locale; s: A
   const planNote = s.agent === 'claude'
     ? <>{tr(locale, 'Du brauchst ein bezahltes Claude-Abo (Pro oder höher). ', 'You need a paid Claude plan (Pro or higher). ')}<a href={officialLinks.claudePricing} target="_blank" rel="noreferrer">{tr(locale, 'Abo abschließen', 'Get a plan')}</a></>
     : <>{tr(locale, 'Du brauchst ein ChatGPT-Konto mit einem Abo, das Codex enthält. ', 'You need a ChatGPT account with a plan that includes Codex. ')}<a href={officialLinks.chatgptPricing} target="_blank" rel="noreferrer">{tr(locale, 'Abos ansehen', 'See plans')}</a></>;
-  const openTerm = <>{tr(locale, `Öffne ${term}. `, `Open ${term}. `)}{openTerminalSteps(locale, s.os)}<span className="muted"> {tr(locale, 'Ein Fenster mit Text erscheint. Keine Sorge – du musst hier nur einfügen.', 'A window with text appears. Don’t worry – you only paste things here.')}</span></>;
+  const openTerm = <>{openTerminalSteps(locale, s.os)}<span className="muted"> {tr(locale, 'Ein Fenster mit Text erscheint. Keine Sorge – du musst hier nur einfügen.', 'A window with text appears. Don’t worry – you only paste things here.')}</span><StepDemo locale={locale} demo={demoOpenTerminal(ctx)} /></>;
+  const startDemo = <StepDemo locale={locale} demo={demoStart(ctx, folder)} />;
+  const checkDemo = <StepDemo locale={locale} demo={demoVersionCheck(ctx)} />;
 
   // "Yes" and "Not sure" both start with a check: an installed app (Claude Desktop, ChatGPT) does not put the CLI on the PATH.
-  const browserTest = <CopyBlock locale={locale} label={tr(locale, 'Prompt: Browser-Test', 'Prompt: browser test')} text={browserTestPrompt(locale)} />;
+  const browserTestLabel = tr(locale, 'Prompt: Browser-Test', 'Prompt: browser test');
+  const browserTest = <>
+    <CopyBlock locale={locale} label={browserTestLabel} text={browserTestPrompt(locale)} />
+    <StepDemo locale={locale} demo={demoBrowserTest(ctx, browserTestLabel, browserTestPrompt(locale), folder)} />
+  </>;
+  const codexBrowserLabel = tr(locale, 'Prompt: Browser einrichten', 'Prompt: set up browser');
   const testExpect = tr(locale, 'Ein Chrome-Fenster öffnet sich mit einer schlichten Seite, und die KI antwortet „Example Domain“. Dann ist alles bereit.', 'A Chrome window opens with a plain page, and the AI answers “Example Domain”. Then everything is ready.');
   const browserItem = (
     <>
       <strong>{tr(locale, 'Verbinde deinen Browser, damit die KI später die Klickarbeit für dich machen kann:', 'Connect your browser so the AI can do the clicking for you later:')}</strong>
       {s.agent === 'claude' ? (
         <ol className="sub-steps">
-          <li>{tr(locale, 'Du brauchst Google Chrome (oder Microsoft Edge). Noch nicht da? ', 'You need Google Chrome (or Microsoft Edge). Don’t have it? ')}<a href={officialLinks.chrome} target="_blank" rel="noreferrer">{tr(locale, 'Chrome herunterladen', 'Download Chrome')}</a></li>
-          <li>{tr(locale, 'Öffne in Chrome die Erweiterung ', 'In Chrome, open the extension ')}<a href={officialLinks.claudeChromeExtension} target="_blank" rel="noreferrer">Claude in Chrome ↗</a>{tr(locale, ', klick auf „Zu Chrome hinzufügen“ und melde dich darin mit deinem Claude-Konto an.', ', click “Add to Chrome” and sign in to it with your Claude account.')}</li>
-          <li>{tr(locale, 'Zurück im Terminal: Tippe ', 'Back in the terminal: type ')}<code>/chrome</code>{tr(locale, ', drück Enter und wähle „Enabled by default“ (standardmäßig an).', ', press Enter and choose “Enabled by default”.')}</li>
+          <li>{tr(locale, 'Du brauchst Google Chrome (oder Microsoft Edge). Noch nicht da? ', 'You need Google Chrome (or Microsoft Edge). Don’t have it? ')}<a href={officialLinks.chrome} target="_blank" rel="noreferrer">{tr(locale, 'Chrome herunterladen', 'Download Chrome')}</a><StepDemo locale={locale} folded demo={demoChromeDownload(ctx)} /></li>
+          <li>{tr(locale, 'Öffne in Chrome die Erweiterung ', 'In Chrome, open the extension ')}<a href={officialLinks.claudeChromeExtension} target="_blank" rel="noreferrer">Claude in Chrome ↗</a>{tr(locale, ', klick auf „Zu Chrome hinzufügen“ und melde dich darin mit deinem Claude-Konto an.', ', click “Add to Chrome” and sign in to it with your Claude account.')}<StepDemo locale={locale} demo={demoChromeExtension(ctx)} /></li>
+          <li>{tr(locale, 'Zurück im Terminal: Tippe ', 'Back in the terminal: type ')}<code>/chrome</code>{tr(locale, ', drück Enter und wähle „Enabled by default“ (standardmäßig an).', ', press Enter and choose “Enabled by default”.')}<StepDemo locale={locale} demo={demoChromeCommand(ctx, folder)} /></li>
           <li>{tr(locale, 'Teste es – kopiere diesen Prompt und füge ihn bei Claude Code ein:', 'Test it – copy this prompt and paste it into Claude Code:')}{browserTest}<span className="muted">{testExpect}</span></li>
         </ol>
       ) : (
         <ol className="sub-steps">
-          <li>{tr(locale, 'Kopiere diesen Prompt und füge ihn bei Codex ein. Codex installiert, was der Browser braucht.', 'Copy this prompt and paste it into Codex. Codex installs what the browser needs.')}<CopyBlock locale={locale} label={tr(locale, 'Prompt: Browser einrichten', 'Prompt: set up browser')} text={codexBrowserPrompt(locale, s)} /></li>
+          <li>{tr(locale, 'Kopiere diesen Prompt und füge ihn bei Codex ein. Codex installiert, was der Browser braucht.', 'Copy this prompt and paste it into Codex. Codex installs what the browser needs.')}<CopyBlock locale={locale} label={codexBrowserLabel} text={codexBrowserPrompt(locale, s)} />
+            <StepDemo locale={locale} demo={demoPrompt(ctx, codexBrowserLabel, codexBrowserPrompt(locale, s), {
+              folder,
+              replies: [tr(locale, 'Fertig! Damit ich den Browser nutzen kann, muss ich einmal neu starten. Mach jetzt die Schritte auf der Anleitungsseite.', 'Done! I need to restart once so I can use the browser. Now follow the steps on the guide page.')],
+              doneCaption: tr(locale, 'Sobald Codex „Fertig! … neu starten“ schreibt, mach mit Punkt 2 weiter.', 'As soon as Codex writes “Done! … restart”, continue with point 2.'),
+            })} /></li>
           <li>{tr(locale, 'Wenn Codex „Fertig! … neu starten“ sagt, starte Codex einmal neu:', 'When Codex says “Done! … restart”, restart Codex once:')}<RestartSession locale={locale} s={s} open folder={folder} /></li>
           <li>{tr(locale, 'Teste es – kopiere diesen Prompt und füge ihn bei Codex ein:', 'Test it – copy this prompt and paste it into Codex:')}{browserTest}<span className="muted">{testExpect} {tr(locale, 'Das ist ein eigenes Chrome-Fenster, das Codex steuert – dort meldest du dich später an, wenn die KI dich darum bittet.', 'It’s a separate Chrome window that Codex controls – that’s where you sign in later when the AI asks you to.')}</span></li>
         </ol>
       )}
     </>
   );
-  const items: React.ReactNode[] = s.installed !== 'no'
+  const skipShort = (de: string, en: string) => tr(locale, `Überspringen, wenn ${de}`, `Skip if ${en}`);
+  const P = {
+    plan: { title: tr(locale, 'Dein Abo', 'Your plan'), skip: skipShort('du schon eins hast.', 'you already have one.'), body: planNote },
+    open: { title: tr(locale, `${term} öffnen`, `Open ${term}`), skip: skipShort(`${term} schon offen ist.`, `${term} is already open.`), body: openTerm },
+    start: { title: tr(locale, `${name} im Ordner „${folder}“ starten`, `Start ${name} in the “${folder}” folder`), body: <>{tr(locale, `Dieser Befehl legt deinen Arbeitsordner „${folder}“ an (falls es ihn noch nicht gibt) und startet ${name} darin:`, `This command creates your working folder “${folder}” (if it doesn’t exist yet) and starts ${name} in it:`)}{start}<span className="muted">{signIn}</span>{startDemo}</> },
+    browser: { title: tr(locale, 'Browser verbinden', 'Connect the browser'), skip: tr(locale, `Schon in einer anderen Anleitung erledigt? Dann reicht der Test am Ende dieses Punkts.`, `Already done in another guide? Then just do the test at the end of this point.`), body: browserItem },
+    model: { title: tr(locale, 'Starkes Modell wählen', 'Pick a strong model'), skip: skipShort(`du das schon einmal gemacht hast – ${name} merkt es sich.`, `you’ve done this before – ${name} remembers it.`), body: modelItem },
+  };
+  const items: Part[] = s.installed !== 'no'
     ? [
-      openTerm,
-      <>{tr(locale, `Kurz prüfen, ob ${name} im Terminal wirklich da ist. Füge das ein (${paste}) und drücke Enter:`, `Quickly check that ${name} is really there in the terminal. Paste this (${paste}) and press Enter:`)}{check}
+      P.open,
+      { title: tr(locale, `Prüfen, ob ${name} da ist`, `Check that ${name} is there`), skip: skipShort(`${name} bei dir schon im ${term} läuft (z. B. aus einer anderen Anleitung).`, `${name} already runs in your ${term} (e.g. from another guide).`), body: <>{tr(locale, `Kurz prüfen, ob ${name} im Terminal wirklich da ist. Füge das ein (${paste}) und drücke Enter:`, `Quickly check that ${name} is really there in the terminal. Paste this (${paste}) and press Enter:`)}{check}
         <ul className="model-list">
           <li className="model-yes"><span aria-hidden="true">✓</span><span>{tr(locale, 'Eine Versionsnummer erscheint (eine Zahl mit Punkten)? Super, weiter mit dem nächsten Punkt.', 'A version number appears (a number with dots)? Great, go on to the next point.')}</span></li>
           <li className="model-no"><span aria-hidden="true">✗</span><span>{tr(locale, `Da steht ${notFound}? Dann hast du nur die App. Füge das hier ein, drücke Enter und warte, bis es fertig ist. Danach: ${freshTerminalSteps(locale, s.os)}`, `It says ${notFoundEn}? Then you only have the app. Paste this, press Enter and wait until it’s finished. Then: ${freshTerminalSteps(locale, s.os)}`)}</span></li>
         </ul>
+        {checkDemo}
         {install}
-      </>,
-      <>{tr(locale, `Dieser Befehl legt deinen Arbeitsordner „${folder}“ an und startet ${name} darin:`, `This command creates your working folder “${folder}” and starts ${name} in it:`)}{start}<span className="muted">{signIn}</span></>,
-      browserItem,
-      modelItem,
+        <StepDemo locale={locale} folded demo={demoInstall(ctx)} />
+      </> },
+      P.start,
+      P.browser,
+      P.model,
     ]
     : [
-      planNote,
-      openTerm,
-      <>{tr(locale, `Kopiere diesen Befehl, füge ihn ins Fenster ein (${paste}) und drücke Enter. Warte, bis es fertig ist.`, `Copy this command, paste it into the window (${paste}) and press Enter. Wait until it’s finished.`)}{install}</>,
-      <>{tr(locale, `${freshTerminalSteps(locale, s.os)} Prüfe dann, ob es geklappt hat – es sollte eine Versionsnummer erscheinen:`, `${freshTerminalSteps(locale, s.os)} Then check that it worked – a version number should appear:`)}{check}</>,
-      <>{tr(locale, `Dieser Befehl legt deinen Arbeitsordner „${folder}“ an und startet ${name}:`, `This command creates your working folder “${folder}” and starts ${name}:`)}{start}<span className="muted">{signIn}</span></>,
-      browserItem,
-      modelItem,
+      P.plan,
+      P.open,
+      { title: tr(locale, `${name} installieren`, `Install ${name}`), body: <>{tr(locale, `Kopiere diesen Befehl, füge ihn ins Fenster ein (${paste}) und drücke Enter. Warte, bis es fertig ist.`, `Copy this command, paste it into the window (${paste}) and press Enter. Wait until it’s finished.`)}{install}<StepDemo locale={locale} demo={demoInstall(ctx)} /></> },
+      { title: tr(locale, 'Prüfen, ob es geklappt hat', 'Check that it worked'), body: <>{tr(locale, `${freshTerminalSteps(locale, s.os)} Prüfe dann, ob es geklappt hat – es sollte eine Versionsnummer erscheinen:`, `${freshTerminalSteps(locale, s.os)} Then check that it worked – a version number should appear:`)}{check}{checkDemo}</> },
+      P.start,
+      P.browser,
+      P.model,
     ];
   return (
     <>

@@ -429,6 +429,16 @@ export const guideUrl = (locale: Locale) => `${GUIDE_URL}/${locale}/guides/busin
 /** The follow-up guide: Google Search Console + SEO. */
 export const seoGuidePath = (locale: Locale) => `/${locale}/guides/google-search-seo`;
 export const seoGuideUrl = (locale: Locale) => `${GUIDE_URL}${seoGuidePath(locale)}`;
+/** The legal-texts guide (Impressum + privacy policy with eRecht24). */
+export const legalGuidePath = (locale: Locale) => `/${locale}/guides/legal-texts`;
+export const legalGuideUrl = (locale: Locale) => `${GUIDE_URL}${legalGuidePath(locale)}`;
+/** The Google Ads (SEA) guide. */
+export const adsGuidePath = (locale: Locale) => `/${locale}/guides/google-ads`;
+export const adsGuideUrl = (locale: Locale) => `${GUIDE_URL}${adsGuidePath(locale)}`;
+/** Where visitors can ask the author for professional help. */
+export const CONTACT_URL = 'https://cekask.in';
+/** Public contact address (also in the Impressum on cekask.in) – for the low-key "let me do it for you" link. */
+export const CONTACT_EMAIL = 'vasili@cekask.in';
 
 /**
  * After step 5, on a NEW computer: step 1 of the guide (AI + browser) first, then this prompt.
@@ -496,7 +506,9 @@ export function launchPrompt(locale: Locale, s: Answered): string {
     s.domain === 'have' ? t(locale, '   - **Alte Einstellungen:** die notierten Nameserver und DNS-Einträge von vorher, mit dem Hinweis, dass damit nur die Domain zurückgestellt werden kann – nicht die alte Website selbst.', '   - **Old settings:** the nameservers and DNS records noted before the switch, with a note that they only let me point the domain back – they don’t bring back the old website itself.') : null,
     t(locale, `   - **Neuer Computer:** Öffne ${guideUrl(locale)}, mach dort Schritt 1 (KI einrichten) und nutze dann in Schritt 5 den Prompt „Neuer Computer“. Mein Code ist sicher auf GitHub, nichts geht verloren.`, `   - **New computer:** open ${guideUrl(locale)}, do step 1 there (set up your AI), then use the “New computer” prompt in step 5. My code is safe on GitHub, nothing gets lost.`),
     t(locale, '   - **Wenn etwas nicht geht:** was ich der KI sagen kann (z. B. „Meine Website ist nicht erreichbar, prüfe bitte, woran es liegt“).', '   - **If something doesn’t work:** what I can tell the AI (e.g. “My website isn’t reachable, please check why”).'),
+    t(locale, `   - **Impressum & Datenschutz:** Die Anleitung „Rechtstexte“ unter ${legalGuideUrl(locale)} ersetzt die beim Bauen geschriebenen Texte durch Texte von eRecht24 und hält sie aktuell.`, `   - **Impressum & privacy policy:** the guide “Legal texts” at ${legalGuideUrl(locale)} replaces the texts written while building with texts from eRecht24 and keeps them up to date.`),
     t(locale, `   - **Bei Google gefunden werden:** Die Anleitung „Google Search Console & SEO“ unter ${seoGuideUrl(locale)} meldet die Website bei Google an und verbessert sie für Suchmaschinen.`, `   - **Getting found on Google:** the guide “Google Search Console & SEO” at ${seoGuideUrl(locale)} registers the website with Google and improves it for search engines.`),
+    t(locale, `   - **Google-Anzeigen (optional):** Die Anleitung „Google-Anzeigen“ unter ${adsGuideUrl(locale)} richtet eine kleine Suchkampagne mit festem Budget ein und prüft jede Woche, ob sie Anfragen bringt.`, `   - **Google ads (optional):** the guide “Google Ads” at ${adsGuideUrl(locale)} sets up a small Search campaign with a fixed budget and checks every week whether it brings inquiries.`),
     '',
     browserHelp(locale, s.agent),
     '',
