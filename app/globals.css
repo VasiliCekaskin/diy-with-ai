@@ -891,3 +891,26 @@ body{line-height:1.6}
 .assembly-view { margin-block:1.2rem }
 .assembly-view summary { cursor:pointer; padding:.65rem 0; text-decoration:underline }
 .assembly-view figure { max-width:32rem }
+
+.guide .chapter-context { margin:.5rem 0; padding:0; border:0; background:transparent; color:var(--muted); box-shadow:none }
+.chapter-context > summary { cursor:pointer; padding:.4rem 0; font-size:.94rem; font-weight:500 }
+.chapter-context[open] > summary { margin-bottom:.5rem }
+.step-card .copy-block, .step-card .do-list { border-inline-start:4px solid var(--signal); padding-inline-start:.85rem }
+.step-card .skip-setup { margin:.75rem 0; white-space:normal; text-align:start }
+
+.award-link { margin:1rem 0 }
+.certificate-page { max-width:55rem; padding-block:clamp(2rem,6vw,5rem) }
+.certificate-sheet { padding:clamp(1.3rem,5vw,4rem); background:#fffaf0; color:#273329; border:5px double #506a56 }
+.certificate-sheet h1 { font-family:Georgia,serif; font-size:clamp(2.4rem,6vw,4.6rem); line-height:1.04; margin:.6em 0 .4em }
+.certificate-sheet p { max-width:58ch }
+.certificate-seal { float:right; border:3px double currentColor; border-radius:50%; padding:.7rem; text-align:center; font:bold .85rem/1.1 Georgia,serif; color:#506a56 }
+.certificate-sheet ul { list-style:none; padding:1rem 0; border-block:1px solid #bec5b7 }
+.certificate-sheet li { margin:.5em 0 }
+.certificate-print,.certificate-prompts { margin-top:1.5rem }
+.certificate-prompts section { margin-block:1.6rem }
+.certificate-prompts summary { cursor:pointer; padding:.7rem 0; border-bottom:1px solid var(--line); font-weight:600 }
+@media print {
+  body:has(.certificate-sheet) :is(.site-header,.site-footer,.certificate-print,.certificate-prompts,.skip-link) { display:none }
+  .certificate-page { width:100%; max-width:none; padding:0 }
+  .certificate-sheet { break-inside:avoid }
+}

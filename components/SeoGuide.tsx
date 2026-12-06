@@ -17,7 +17,7 @@ import { StepTimer } from './StepTimer';
 import { stepMinutes, stepWeight } from '@/lib/timing';
 import { DealStrip } from './TheDeal';
 import { QuestStart } from './Compass';
-import { AgentStep, CopyBlock, PromptIntro, RestartSession, Tip, WhatHappens } from './guide-ui';
+import { SkipAiSetup, AgentStep, CopyBlock, PromptIntro, RestartSession, Tip, WhatHappens } from './guide-ui';
 import { YouWillHave } from './Pitch';
 
 /* ---------- step 0: where do you stand ---------- */
@@ -220,12 +220,12 @@ export function SeoGuide({ locale }: { locale: Locale }) {
         <SeriesStrip locale={locale} current="seo" />
         <p className="eyebrow">{tr(locale, 'Bei Google gefunden werden · 5 Schritte', 'Get found on Google · 5 steps')}</p>
         <h1>{tr(locale, 'Bei Google.', 'On Google.')} <span>{tr(locale, 'Gefunden.', 'Found.')}</span></h1>
+        <details className="more-info">
+          <summary>{tr(locale, 'Mehr zu dieser Anleitung: was du brauchst, was du bekommst, was es kostet', 'More about this guide: what you need, what you get, what it costs')}</summary>
         <p className="guide-intro">{tr(locale,
           'Melde deine Website bei Google an und mach sie fit für die Suche – für die Website aus unserer Anleitung oder jede andere, egal ob WordPress, Wix, Shopify oder eigener Code. Du kopierst Prompts, deine KI erledigt die Arbeit.',
           'Register your website with Google and get it ready for search – the website from our guide or any other, whether WordPress, Wix, Shopify or your own code. You copy prompts, your AI does the work.')}</p>
         <QuestStart locale={locale} guide="seo" />
-        <details className="more-info">
-          <summary>{tr(locale, 'Mehr zu dieser Anleitung: was du brauchst, was du bekommst, was es kostet', 'More about this guide: what you need, what you get, what it costs')}</summary>
           <DealStrip locale={locale} current="seo" />
           <GuideDetails locale={locale} current="seo" />
           <YouWillHave locale={locale} items={seoOutcomes(locale, s)} />
@@ -279,6 +279,7 @@ export function SeoGuide({ locale }: { locale: Locale }) {
         <section className="step-card" aria-labelledby="step-title">
           <p className="step-count">{state.step === 'start' ? tr(locale, 'Bevor es losgeht', 'Before we start') : tr(locale, `Schritt ${index} von 4`, `Step ${index} of 4`)}</p>
           <h2 id="step-title">{meta.title}</h2>
+          {loaded && ready && state.step === 'agent' && next ? <SkipAiSetup locale={locale} onSkip={() => go(next, true)} /> : null}
           {loaded && (state.step === 'start' || ready) ? <StepTimer locale={locale} guide="seo" step={state.step} stepTitle={meta.title} os={state.situation.os} agent={state.situation.agent} folder={seoFolder(state.situation)} /> : null}
           {!loaded ? null : state.step === 'start' ? (
             <>

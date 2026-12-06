@@ -18,7 +18,7 @@ import { StepTimer } from './StepTimer';
 import { stepMinutes, stepWeight } from '@/lib/timing';
 import { DealStrip } from './TheDeal';
 import { QuestStart } from './Compass';
-import { AgentStep, CopyBlock, Numbered, PromptIntro, Tip, type Part } from './guide-ui';
+import { SkipAiSetup, AgentStep, CopyBlock, Numbered, PromptIntro, Tip, type Part } from './guide-ui';
 import { YouWillHave } from './Pitch';
 
 const ctxOf = (locale: Locale, s: BasicsAnswered): DemoCtx => ({ locale, os: s.os, agent: s.agent });
@@ -26,7 +26,7 @@ const ctxOf = (locale: Locale, s: BasicsAnswered): DemoCtx => ({ locale, os: s.o
 /* ---------- small building blocks ---------- */
 
 function LearnBox({ locale, items }: { locale: Locale; items: string[] }) {
-  return <div className="learn-box"><strong>{tr(locale, 'Das lernst du hier:', 'What you’ll learn here:')}</strong><ul>{items.map(i => <li key={i}>{i}</li>)}</ul></div>;
+  return <details className="learn-box chapter-context"><summary>{tr(locale, 'Das lernst du hier:', 'What you’ll learn here:')}</summary><ul>{items.map(i => <li key={i}>{i}</li>)}</ul></details>;
 }
 
 /** Tick-off list, saved in the browser. When everything is ticked, the lesson is really done. */
@@ -141,6 +141,7 @@ function FilesLesson({ locale, s }: { locale: Locale; s: BasicsAnswered }) {
 }
 
 function AgentLesson({ locale, s }: { locale: Locale; s: BasicsAnswered }) {
+  const [skipSetup, setSkipSetup] = useState(false);
   const name = agentName(s.agent);
   const label = tr(locale, 'Prompt: Erste Aufgabe', 'Prompt: first task');
   return <>
@@ -150,7 +151,10 @@ function AgentLesson({ locale, s }: { locale: Locale; s: BasicsAnswered }) {
       tr(locale, 'Erst lesen, dann erlauben.', 'Read first, then allow.'),
     ]} />
     <PromptIntro>{tr(locale, `Für diesen Schritt brauchst du ein Abo (Claude Pro bzw. ein ChatGPT-Abo mit Codex). Dein Arbeitsordner heißt „my-website“ – genau dort macht die nächste Anleitung weiter.`, `For this step you need a paid plan (Claude Pro or a ChatGPT plan with Codex). Your working folder is called “my-website” – that’s exactly where the next guide continues.`)}</PromptIntro>
-    <AgentStep locale={locale} s={{ os: s.os, agent: s.agent, installed: 'unsure' }} />
+    {skipSetup ? <button className="text-button" type="button" onClick={() => setSkipSetup(false)}>{tr(locale, 'Einrichtung anzeigen', 'Show setup')}</button> : <>
+      <SkipAiSetup locale={locale} onSkip={() => setSkipSetup(true)} />
+      <AgentStep locale={locale} s={{ os: s.os, agent: s.agent, installed: 'unsure' }} />
+    </>}
     <h3 className="sub">{tr(locale, 'Deine erste Aufgabe', 'Your first task')}</h3>
     <p>{tr(locale, `Füge das bei ${name} im ${terminalName(locale, s.os)}-Fenster ein. Wenn ${name} um Erlaubnis fragt: lesen, dann erlauben.`, `Paste this into ${name} in the ${terminalName(locale, s.os)} window. When ${name} asks for permission: read, then allow.`)}</p>
     <CopyBlock locale={locale} label={label} text={firstJobPrompt(locale, s.os)} />
@@ -219,12 +223,12 @@ export function BasicsGuide({ locale }: { locale: Locale }) {
         <SeriesStrip locale={locale} current="basics" />
         <p className="eyebrow">{tr(locale, 'KI-Crashkurs · 4 Lektionen', 'AI crash course · 4 lessons')}</p>
         <h1>{tr(locale, 'KI wie ein Profi.', 'AI like a pro.')} <span>{tr(locale, 'Ohne Technik-Ahnung.', 'No tech skills needed.')}</span></h1>
+        <details className="more-info">
+          <summary>{tr(locale, 'Mehr zu dieser Anleitung: was du brauchst, was du bekommst, was es kostet', 'More about this guide: what you need, what you get, what it costs')}</summary>
         <p className="guide-intro">{tr(locale,
           'Wenn du Handyfotos auf einen USB-Stick kopieren kannst, schaffst du das hier. Du musst nichts verstehen – nur mitmachen. Jede Lektion sagt dir genau, was du tust, und woran du merkst, dass du fertig bist. Am Ende kannst du mehr als die meisten – und alles ist bereit für deine Website.',
           'If you can copy phone photos to a USB stick, you can do this. You don’t need to understand anything – just follow along. Every lesson tells you exactly what to do and how you know you’re done. At the end you can do more than most people – and everything is ready for your website.')}</p>
         <QuestStart locale={locale} guide="basics" />
-        <details className="more-info">
-          <summary>{tr(locale, 'Mehr zu dieser Anleitung: was du brauchst, was du bekommst, was es kostet', 'More about this guide: what you need, what you get, what it costs')}</summary>
           <DealStrip locale={locale} current="basics" />
           <GuideDetails locale={locale} current="basics" />
           <YouWillHave locale={locale} items={outcomes} />

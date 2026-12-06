@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { copy, tr } from '@/lib/i18n';
 import type { Locale } from '@/lib/types';
+import { CertificateLink } from './GuideSeries';
 import { LocaleSwitch } from './LocaleSwitch';
 import { WhyThis } from './WhyThis';
 import { TheDeal } from './TheDeal';
@@ -172,6 +173,7 @@ export function GuideLibrary({ locale, standalone = false }: { locale: Locale; s
           <p>{tr(locale, 'Fünf Teile, einer nach dem anderen. Jeder bringt dich ein Stück näher an Kund:innen, die dir schreiben.', 'Five parts, one after another. Each brings you a step closer to customers who write to you.')}</p>
         </div>
       </div>
+      <CertificateLink locale={locale} />
       <QuestPath locale={locale} />
       {standalone ? <MoreForCurious locale={locale} /> : null}
     </section>

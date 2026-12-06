@@ -65,14 +65,17 @@ export function StepTimer({ locale, guide, step, stepTitle, os = null, agent = n
 
   return (
     <>
-      <p className={`step-timer pace-${pace}`}>
+      <details className="chapter-context" key={step}>
+        <summary>{tr(locale, "Zeit für diesen Schritt", "Time for this step")}</summary>
+        <p className={`step-timer pace-${pace}`}>
         <span className="timer-label">{tr(locale, 'Zeit', 'Time')}</span>{' '}
         {spent >= 60
           ? tr(locale, `Du: ${formatMinutes(locale, spent)} · üblich ${formatRange(locale, range)} · `, `You: ${formatMinutes(locale, spent)} · usually ${formatRange(locale, range)} · `)
           : tr(locale, `Üblich: ca. ${you} Min. du${ai ? ` + ${ai} Min. KI` : ''} (mit Hängern bis ${range[1]} Min.) · `, `Usually: about ${you} min you${ai ? ` + ${ai} min AI` : ''} (up to ${range[1]} min with hiccups) · `)}
         <strong>{spent >= 60 ? paceText(locale, pace) : tr(locale, 'Die Uhr läuft nur, solange diese Seite offen ist.', 'The clock only runs while this page is open.')}</strong>
         {total >= 60 ? <span className="timer-total">{tr(locale, ` · Diese Anleitung bisher: ${formatMinutes(locale, total)} (üblich ${formatRange(locale, guideRange(guide))})`, ` · This guide so far: ${formatMinutes(locale, total)} (usually ${formatRange(locale, guideRange(guide))})`)}</span> : null}
-      </p>
+        </p>
+      </details>
       {showBar ? (
         <div className="stuck-bar" role="status">
           <span className="stuck-text"><strong>{tr(locale, 'Hängst du fest?', 'Are you stuck?')}</strong> {tr(locale, 'Kein Problem – füg das bei deiner KI ein:', 'No problem – paste this into your AI:')}</span>

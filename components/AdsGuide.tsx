@@ -19,7 +19,7 @@ import { StepTimer } from './StepTimer';
 import { stepMinutes, stepWeight } from '@/lib/timing';
 import { DealStrip } from './TheDeal';
 import { QuestStart } from './Compass';
-import { AgentStep, CopyBlock, PromptIntro, RestartSession, Tip, WhatHappens } from './guide-ui';
+import { SkipAiSetup, AgentStep, CopyBlock, PromptIntro, RestartSession, Tip, WhatHappens } from './guide-ui';
 import { YouWillHave } from './Pitch';
 import { ProHelp } from './ProHelp';
 
@@ -214,12 +214,12 @@ export function AdsGuide({ locale }: { locale: Locale }) {
         <SeriesStrip locale={locale} current="ads" />
         <p className="eyebrow">{tr(locale, 'Google-Anzeigen (SEA) · 5 Schritte', 'Google Ads (SEA) · 5 steps')}</p>
         <h1>{tr(locale, 'Anzeigen.', 'Ads.')} <span>{tr(locale, 'Die Anfragen bringen.', 'That bring inquiries.')}</span></h1>
+        <details className="more-info">
+          <summary>{tr(locale, 'Mehr zu dieser Anleitung: was du brauchst, was du bekommst, was es kostet', 'More about this guide: what you need, what you get, what it costs')}</summary>
         <p className="guide-intro">{tr(locale,
           'Eine kleine Google-Suchkampagne mit einem festen Budget, das du bestimmst – geplant, eingerichtet und jede Woche geprüft von deiner KI. Du entscheidest über jeden Euro.',
           'A small Google Search campaign with a fixed budget you decide – planned, set up and checked every week by your AI. You decide about every euro.')}</p>
         <QuestStart locale={locale} guide="ads" />
-        <details className="more-info">
-          <summary>{tr(locale, 'Mehr zu dieser Anleitung: was du brauchst, was du bekommst, was es kostet', 'More about this guide: what you need, what you get, what it costs')}</summary>
           <DealStrip locale={locale} current="ads" />
           <GuideDetails locale={locale} current="ads" />
           <YouWillHave locale={locale} items={adsOutcomes(locale, s)} />
@@ -270,6 +270,7 @@ export function AdsGuide({ locale }: { locale: Locale }) {
         <section className="step-card" aria-labelledby="step-title">
           <p className="step-count">{state.step === 'start' ? tr(locale, 'Bevor es losgeht', 'Before we start') : tr(locale, `Schritt ${index} von 4`, `Step ${index} of 4`)}</p>
           <h2 id="step-title">{meta.title}</h2>
+          {loaded && ready && state.step === 'agent' && next ? <SkipAiSetup locale={locale} onSkip={() => go(next, true)} /> : null}
           {loaded && (state.step === 'start' || ready) ? <StepTimer locale={locale} guide="ads" step={state.step} stepTitle={meta.title} os={state.situation.os} agent={state.situation.agent} folder={adsFolder(state.situation)} /> : null}
           {!loaded ? null : state.step === 'start' ? (
             <>

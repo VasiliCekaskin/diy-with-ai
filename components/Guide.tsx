@@ -17,7 +17,7 @@ import { StepTimer } from './StepTimer';
 import { stepMinutes, stepWeight } from '@/lib/timing';
 import { DealStrip } from './TheDeal';
 import { QuestStart } from './Compass';
-import { AgentStep, CopyBlock, Numbered, OldWebsiteWarning, PromptIntro, RestartSession, Tip, WhatHappens } from './guide-ui';
+import { SkipAiSetup, AgentStep, CopyBlock, Numbered, OldWebsiteWarning, PromptIntro, RestartSession, Tip, WhatHappens } from './guide-ui';
 import { CostPitch, FitNote, YouWillHave } from './Pitch';
 import type { Answered, Locale, SavedGuide, Situation, StepId } from '@/lib/types';
 
@@ -249,10 +249,10 @@ export function Guide({ locale }: { locale: Locale }) {
         <SeriesStrip locale={locale} current="website" />
         <p className="eyebrow">{tr(locale, 'Deine eigene Website · 6 Schritte', 'Your own website · 6 steps')}</p>
         <h1>{tr(locale, 'Kopieren. Einfügen.', 'Copy. Paste.')} <span>{tr(locale, 'Fertig.', 'Done.')}</span></h1>
-        <p className="guide-intro">{tr(locale, 'Du musst nichts von Technik verstehen. Bei jedem Schritt kopierst du einen Text und gibst ihn deiner KI. Sie erledigt den Rest und erklärt dir unterwegs alles.', 'You don’t need to understand anything technical. At each step you copy a text and give it to your AI. It does the rest and explains everything along the way.')}</p>
-        <QuestStart locale={locale} guide="website" />
         <details className="more-info">
           <summary>{tr(locale, 'Mehr zu dieser Anleitung: was du brauchst, was du bekommst, was es kostet', 'More about this guide: what you need, what you get, what it costs')}</summary>
+        <p className="guide-intro">{tr(locale, 'Du musst nichts von Technik verstehen. Bei jedem Schritt kopierst du einen Text und gibst ihn deiner KI. Sie erledigt den Rest und erklärt dir unterwegs alles.', 'You don’t need to understand anything technical. At each step you copy a text and give it to your AI. It does the rest and explains everything along the way.')}</p>
+        <QuestStart locale={locale} guide="website" />
           <DealStrip locale={locale} current="website" />
           <GuideDetails locale={locale} current="website" />
           <YouWillHave locale={locale} items={websiteOutcomes(locale, s)} />
@@ -293,6 +293,7 @@ export function Guide({ locale }: { locale: Locale }) {
         <section className="step-card" aria-labelledby="step-title">
           <p className="step-count">{state.step === 'start' ? tr(locale, 'Bevor es losgeht', 'Before we start') : tr(locale, `Schritt ${index} von 5`, `Step ${index} of 5`)}</p>
           <h2 id="step-title">{meta.title}</h2>
+          {loaded && ready && state.step === 'agent' && next ? <SkipAiSetup locale={locale} onSkip={() => go(next, true)} /> : null}
           {loaded && (state.step === 'start' || ready) ? <StepTimer locale={locale} guide="website" step={state.step} stepTitle={meta.title} os={state.situation.os} agent={state.situation.agent} folder={FOLDER} /> : null}
           {!loaded ? null : state.step === 'start' ? (
             <>

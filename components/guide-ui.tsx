@@ -69,10 +69,10 @@ const whoLabel: Record<Who, [string, string]> = { ai: ['KI', 'AI'], you: ['Du', 
 /** "Ah okay, that's what will happen" — a short preview of what pasting the prompt sets in motion. */
 export function WhatHappens({ locale, items }: { locale: Locale; items: [Who, string][] }) {
   return (
-    <div className="what-happens">
-      <strong>{tr(locale, 'Was passiert, wenn du den Prompt einfügst?', 'What happens when you paste the prompt?')}</strong>
+    <details className="what-happens chapter-context">
+      <summary>{tr(locale, 'Was passiert, wenn du den Prompt einfügst?', 'What happens when you paste the prompt?')}</summary>
       <ul>{items.map(([who, text], i) => <li key={i} className={`who-${who}`}><span className="who" aria-hidden="true">{tr(locale, ...whoLabel[who])}</span><span>{text}</span></li>)}</ul>
-    </div>
+    </details>
   );
 }
 
@@ -246,3 +246,9 @@ export function AgentStep({ locale, s, folder = FOLDER }: { locale: Locale; s: A
 }
 
 export function PromptIntro({ children }: { children: React.ReactNode }) { return <p className="lead">{children}</p>; }
+
+export function SkipAiSetup({ locale, onSkip }: { locale: Locale; onSkip: () => void }) {
+  return <button type="button" className="button secondary skip-setup" onClick={onSkip}>
+    {tr(locale, 'Meine KI läuft bereits – Einrichtung überspringen', 'My AI is already running – skip setup')} →
+  </button>;
+}

@@ -18,7 +18,7 @@ import { StepTimer } from './StepTimer';
 import { stepMinutes, stepWeight } from '@/lib/timing';
 import { DealStrip } from './TheDeal';
 import { QuestStart } from './Compass';
-import { AgentStep, CopyBlock, PromptIntro, RestartSession, Tip, WhatHappens } from './guide-ui';
+import { SkipAiSetup, AgentStep, CopyBlock, PromptIntro, RestartSession, Tip, WhatHappens } from './guide-ui';
 import { YouWillHave } from './Pitch';
 
 const ctxOf = (locale: Locale, s: LegalAnswered): DemoCtx => ({ locale, os: s.os, agent: s.agent });
@@ -248,12 +248,12 @@ export function LegalGuide({ locale }: { locale: Locale }) {
         <SeriesStrip locale={locale} current="legal" />
         <p className="eyebrow">{tr(locale, 'Impressum & Datenschutz · 5 Schritte', 'Impressum & privacy policy · 5 steps')}</p>
         <h1>{tr(locale, 'Rechtstexte.', 'Legal texts.')} <span>{tr(locale, 'Erledigt.', 'Sorted.')}</span></h1>
+        <details className="more-info">
+          <summary>{tr(locale, 'Mehr zu dieser Anleitung: was du brauchst, was du bekommst, was es kostet', 'More about this guide: what you need, what you get, what it costs')}</summary>
         <p className="guide-intro">{tr(locale,
           'Ein Impressum und eine Datenschutzerklärung von eRecht24 – passend zu dem, was deine Website wirklich tut. Für die Website aus unserer Anleitung oder jede andere. Du kopierst Prompts, deine KI erledigt die Arbeit und erfindet nichts.',
           'An Impressum and a privacy policy from eRecht24 – matching what your website really does. For the website from our guide or any other. You copy prompts; your AI does the work and makes nothing up.')}</p>
         <QuestStart locale={locale} guide="legal" />
-        <details className="more-info">
-          <summary>{tr(locale, 'Mehr zu dieser Anleitung: was du brauchst, was du bekommst, was es kostet', 'More about this guide: what you need, what you get, what it costs')}</summary>
           <DealStrip locale={locale} current="legal" />
           <GuideDetails locale={locale} current="legal" />
           <YouWillHave locale={locale} items={legalOutcomes(locale, s)} />
@@ -312,6 +312,7 @@ export function LegalGuide({ locale }: { locale: Locale }) {
         <section className="step-card" aria-labelledby="step-title">
           <p className="step-count">{state.step === 'start' ? tr(locale, 'Bevor es losgeht', 'Before we start') : tr(locale, `Schritt ${index} von 4`, `Step ${index} of 4`)}</p>
           <h2 id="step-title">{meta.title}</h2>
+          {loaded && ready && state.step === 'agent' && next ? <SkipAiSetup locale={locale} onSkip={() => go(next, true)} /> : null}
           {loaded && (state.step === 'start' || ready) ? <StepTimer locale={locale} guide="legal" step={state.step} stepTitle={meta.title} os={state.situation.os} agent={state.situation.agent} folder={legalFolder(state.situation)} /> : null}
           {!loaded ? null : state.step === 'start' ? (
             <>

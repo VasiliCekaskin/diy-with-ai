@@ -24,7 +24,8 @@ export function StepCompass({ locale, guide, step }: { locale: Locale; guide: Se
   const prev = i > 0 ? STEP_HELP[guide][ids[i - 1]] : null;
   const showStop = step !== 'start' && (recoveryMode(guide, step) === 'agent' || step === 'agent');
   return (
-    <div className="compass">
+    <details key={step} className="compass chapter-context">
+      <summary>{tr(locale, "Hintergrund zu diesem Schritt", "About this step")}</summary>
       {prev ? <p className="compass-done"><span aria-hidden="true">✓</span> {tr(locale, 'Geschafft:', 'Done:')} <strong>{L(locale, prev.done)}</strong> <span className="compass-count">{tr(locale, `Schritt ${i + 1} von ${ids.length}`, `Step ${i + 1} of ${ids.length}`)}</span></p> : null}
       <dl>
         <div><dt>{tr(locale, 'Warum mache ich das gerade?', 'Why am I doing this now?')}</dt><dd>{L(locale, help.why)}</dd></div>
@@ -32,7 +33,7 @@ export function StepCompass({ locale, guide, step }: { locale: Locale; guide: Se
         <div><dt>{tr(locale, 'Wie behalte ich die Kontrolle?', 'How do I stay in control?')}</dt><dd>{L(locale, help.control)}</dd></div>
       </dl>
       {showStop ? <p className="compass-stop"><strong>{tr(locale, 'Notbremse', 'Emergency stop')}</strong> {L(locale, STOP)}</p> : null}
-    </div>
+    </details>
   );
 }
 

@@ -12,21 +12,38 @@ import { SERIES, nextInSeries, partLabel, seriesGuide, seriesGuides, seriesName,
 import type { Locale } from '@/lib/types';
 
 /** Which guides of the series this browser has finished (read from each guide's saved progress). */
-function readFinished(): SeriesId[] {
-  const read = (key: string) => { try { const raw = window.localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch { return null; } };
+export function readGuideRecord(key: string): unknown {
+  try { return JSON.parse(window.localStorage.getItem(key) ?? 'null'); }
+  catch { return null; }
+}
+
+export function readFinished(): SeriesId[] {
   const out: SeriesId[] = [];
-  if (parseSavedBasics(read(BASICS_STORAGE_KEY)).done.includes('agent')) out.push('basics');
-  if (parseSaved(read(WEBSITE_STORAGE_KEY)).done.includes('launch')) out.push('website');
-  if (parseSavedLegal(read(LEGAL_STORAGE_KEY)).done.includes('keep')) out.push('legal');
-  if (parseSavedSeo(read(SEO_STORAGE_KEY)).done.includes('keep')) out.push('seo');
-  if (parseSavedAds(read(ADS_STORAGE_KEY)).done.includes('measure')) out.push('ads');
+  if (parseSavedBasics(readGuideRecord(BASICS_STORAGE_KEY)).done.includes('agent')) out.push('basics');
+  if (parseSaved(readGuideRecord(WEBSITE_STORAGE_KEY)).done.includes('launch')) out.push('website');
+  if (parseSavedLegal(readGuideRecord(LEGAL_STORAGE_KEY)).done.includes('keep')) out.push('legal');
+  if (parseSavedSeo(readGuideRecord(SEO_STORAGE_KEY)).done.includes('keep')) out.push('seo');
+  if (parseSavedAds(readGuideRecord(ADS_STORAGE_KEY)).done.includes('measure')) out.push('ads');
   return out;
 }
 
-export function useFinished(current: SeriesId, justFinished: boolean) {
+export function useFinished(current?: SeriesId, justFinished = false) {
   const [finished, setFinished] = useState<SeriesId[]>([]);
-  useEffect(() => { const f = readFinished(); setFinished(justFinished && !f.includes(current) ? [...f, current] : f); }, [current, justFinished]);
+  useEffect(() => { const f = readFinished(); setFinished(current && justFinished && !f.includes(current) ? [...f, current] : f); }, [current, justFinished]);
   return finished;
+}
+
+export function hasCertificate(locale: Locale, finished: SeriesId[]) {
+  return seriesGuides(locale).every(g => g.optional || finished.includes(g.id));
+}
+
+export function CertificateLink({ locale }: { locale: Locale }) {
+  const finished = useFinished();
+  return hasCertificate(locale, finished) ? <AwardLink locale={locale} /> : null;
+}
+
+function AwardLink({ locale }: { locale: Locale }) {
+  return <p className="award-link"><Link className="button primary" href={`/${locale}/certificate`}>{tr(locale, 'Dein Zertifikat und deine Prompts öffnen', 'Open your certificate and prompts')} →</Link></p>;
 }
 
 /** The numbered strip at the top of every guide: where this guide sits in the series. */
@@ -55,6 +72,7 @@ export function SeriesNext({ locale, current, finishedNow = false }: { locale: L
   const g = next ? seriesGuide(locale, next) : null;
   return (
     <div className="next-guide">
+      {hasCertificate(locale, finished) ? <AwardLink locale={locale} /> : null}
       {g ? <>
         <strong>{tr(locale, `Nächster Schritt · ${partLabel(locale, g.id)}: ${g.title}`, `Next step · ${partLabel(locale, g.id)}: ${g.title}`)}</strong>
         <p>{g.why}</p>
