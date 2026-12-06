@@ -49,8 +49,8 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
           <a href="https://cekask.in" target="_blank" rel="noreferrer">{c.portfolio}</a>
         </div>
         <p className="colophon">{tr(locale,
-          'Gesetzt in den Schriften deines Computers – ohne externe Schriften, ohne Tracker, ohne Cookies. Genau so, wie deine Website am Ende auch gebaut ist.',
-          'Set in your computer’s own fonts – no external fonts, no trackers, no cookies. Exactly how your website will be built, too.')}</p>
+          'DIY with AI verwendet keine Cookies. Deine Antworten und dein Fortschritt in den Anleitungen werden in diesem Browser gespeichert.',
+          'DIY with AI uses no cookies. Your guide answers and progress are saved in this browser.')}</p>
         <div className="footer-bottom">
           <span>{c.privacy}</span>
           <nav className="footer-legal" aria-label={tr(locale, 'Rechtliches', 'Legal')}>
