@@ -13,6 +13,7 @@ import {
 } from '@/lib/demos';
 import { tr } from '@/lib/i18n';
 import type { AgentSetup, Locale } from '@/lib/types';
+import { TutorialResource } from './TutorialLayout';
 import { StepDemo } from './StepDemo';
 
 /* ---------- small building blocks ---------- */
@@ -69,10 +70,10 @@ const whoLabel: Record<Who, [string, string]> = { ai: ['KI', 'AI'], you: ['Du', 
 /** "Ah okay, that's what will happen" — a short preview of what pasting the prompt sets in motion. */
 export function WhatHappens({ locale, items }: { locale: Locale; items: [Who, string][] }) {
   return (
-    <details className="what-happens chapter-context">
+    <TutorialResource><details className="what-happens chapter-context">
       <summary>{tr(locale, 'Was passiert, wenn du den Prompt einfügst?', 'What happens when you paste the prompt?')}</summary>
       <ul>{items.map(([who, text], i) => <li key={i} className={`who-${who}`}><span className="who" aria-hidden="true">{tr(locale, ...whoLabel[who])}</span><span>{text}</span></li>)}</ul>
-    </details>
+    </details></TutorialResource>
   );
 }
 

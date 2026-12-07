@@ -1,5 +1,7 @@
 'use client';
 
+import { TutorialLayout } from './TutorialLayout';
+
 import { useEffect, useRef, useState } from 'react';
 import {
   STORAGE_KEY, agentName, buildPrompt, checkPrompt, handbookFile, initialGuide, isAnswered,
@@ -207,7 +209,7 @@ export function Guide({ locale }: { locale: Locale }) {
   const [state, setState] = useState<SavedGuide>(initialGuide);
   const [loaded, setLoaded] = useState(false);
   const [finished, setFinished] = useState(false);
-  const section = useRef<HTMLElement>(null);
+  const section = useRef<HTMLDivElement>(null);
 
   /** After switching steps, bring the step bar + card into view (not the page top). */
   function scrollToSection() {
@@ -249,18 +251,12 @@ export function Guide({ locale }: { locale: Locale }) {
         <SeriesStrip locale={locale} current="website" />
         <p className="eyebrow">{tr(locale, 'Deine eigene Website · 6 Schritte', 'Your own website · 6 steps')}</p>
         <h1>{tr(locale, 'Kopieren. Einfügen.', 'Copy. Paste.')} <span>{tr(locale, 'Fertig.', 'Done.')}</span></h1>
-        <details className="more-info">
-          <summary>{tr(locale, 'Mehr zu dieser Anleitung: was du brauchst, was du bekommst, was es kostet', 'More about this guide: what you need, what you get, what it costs')}</summary>
-        <p className="guide-intro">{tr(locale, 'Du musst nichts von Technik verstehen. Bei jedem Schritt kopierst du einen Text und gibst ihn deiner KI. Sie erledigt den Rest und erklärt dir unterwegs alles.', 'You don’t need to understand anything technical. At each step you copy a text and give it to your AI. It does the rest and explains everything along the way.')}</p>
-        <QuestStart locale={locale} guide="website" />
-          <DealStrip locale={locale} current="website" />
-          <GuideDetails locale={locale} current="website" />
-          <YouWillHave locale={locale} items={websiteOutcomes(locale, s)} />
-          <div className="pitch-row"><CostPitch locale={locale} /><FitNote locale={locale} /></div>
-        </details>
+
       </div>
 
-      <nav ref={section} className="stepper" aria-label={tr(locale, 'Schritte', 'Steps')}>
+      <div ref={section} className="tutorial-anchor" />
+      <TutorialLayout locale={locale} steps={
+      <nav className="stepper" aria-label={tr(locale, 'Schritte', 'Steps')}>
         <ol>
           {steps.map((id, i) => {
             const enabled = id === 'start' || ready;
@@ -277,6 +273,19 @@ export function Guide({ locale }: { locale: Locale }) {
           })}
         </ol>
       </nav>
+      } information={<>
+        <details className="more-info">
+          <summary>{tr(locale, 'Mehr zu dieser Anleitung: was du brauchst, was du bekommst, was es kostet', 'More about this guide: what you need, what you get, what it costs')}</summary>
+        <p className="guide-intro">{tr(locale, 'Du musst nichts von Technik verstehen. Bei jedem Schritt kopierst du einen Text und gibst ihn deiner KI. Sie erledigt den Rest und erklärt dir unterwegs alles.', 'You don’t need to understand anything technical. At each step you copy a text and give it to your AI. It does the rest and explains everything along the way.')}</p>
+        <QuestStart locale={locale} guide="website" />
+          <DealStrip locale={locale} current="website" />
+          <GuideDetails locale={locale} current="website" />
+          <YouWillHave locale={locale} items={websiteOutcomes(locale, s)} />
+          <div className="pitch-row"><CostPitch locale={locale} /><FitNote locale={locale} /></div>
+        </details>      <WhatsNext locale={locale} current="website" justFinished={finished} />
+      <GuideFaq locale={locale} current="website" />
+      </>}>
+
 
       {finished ? (
         <section className="step-card finished" aria-live="polite">
@@ -315,8 +324,8 @@ export function Guide({ locale }: { locale: Locale }) {
         </section>
       )}
 
-      <WhatsNext locale={locale} current="website" justFinished={finished} />
-      <GuideFaq locale={locale} current="website" />
+      </TutorialLayout>
+
 
       <p className="guide-foot">
         {tr(locale, 'Deine Auswahl bleibt nur in diesem Browser. Diese Seite sieht nichts von deinem Computer und deinen Konten. ', 'Your choices stay in this browser only. This page can’t see your computer or your accounts. ')}

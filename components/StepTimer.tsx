@@ -1,5 +1,7 @@
 'use client';
 
+import { TutorialResource } from './TutorialLayout';
+
 import { useEffect, useRef, useState } from 'react';
 import { tr } from '@/lib/i18n';
 import { seriesGuide, type SeriesId } from '@/lib/series';
@@ -64,7 +66,7 @@ export function StepTimer({ locale, guide, step, stepTitle, os = null, agent = n
   }
 
   return (
-    <>
+    <TutorialResource>
       <details className="chapter-context" key={step}>
         <summary>{tr(locale, "Zeit für diesen Schritt", "Time for this step")}</summary>
         <p className={`step-timer pace-${pace}`}>
@@ -88,6 +90,6 @@ export function StepTimer({ locale, guide, step, stepTitle, os = null, agent = n
       ) : null}
       <StepCompass locale={locale} guide={guide} step={step} />
       <RecoveryBox locale={locale} guide={guide} step={step} guideTitle={g.title} stepTitle={stepTitle} url={g.url} os={os} agent={agent} folder={folder} />
-    </>
+    </TutorialResource>
   );
 }

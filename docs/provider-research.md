@@ -69,3 +69,22 @@ Google Ads Help pages read on 2026-12-06. No account was created, nothing was bo
 ## Charity list (overview page, `lib/charity.ts`) — checked 2026-12-06
 
 Each organization's own website was read; DZI status from the DZI Spenden-Siegel A–Z list (sections A, B, D, K, O, S, T, U, V, W). DZI ✓: UNICEF Deutschland, SOS-Kinderdörfer weltweit, Ärzte der Welt (and Tafel Deutschland as umbrella). No DZI seal (other transparency proofs as stated on their sites): Welttierschutzgesellschaft, VIER PFOTEN, Deutscher Tierschutzbund, brotZeit, Off Road Kids, Malteser Hilfsdienst, Tafel Düsseldorf, fiftyfifty (fiftyfifty-galerie.de). Not verified and therefore not listed: Tierheim/Tierschutzverein Düsseldorf (sites didn't load), Tiertafel, Kinderprojekt Die Arche (empty page; die-arche.de is a different Munich organization), Bahnhofsmission (404), vet care for homeless people's pets (not found). The share of each done-for-you job (`DONATION_PERCENT`) is set by the owner; while `null` the page says "a share".
+
+## Connected workflow guides — checked 2026-12-07
+
+- Google Calendar API overview supports the calendar/event model used in the discovery prompts.
+  https://developers.google.com/workspace/calendar/api/guides/overview
+- Microsoft Graph calendar reference lists event and availability operations and distinguishes user and group calendars.
+  https://learn.microsoft.com/en-us/graph/api/resources/calendar?view=graph-rest-1.0
+- OWASP File Upload Cheat Sheet supports the intake prompt's file validation, private storage, scanning and access checks.
+  https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
+
+These are reference points. Each guide requires checking the user's actual tool, plan and official documentation before selecting an integration. No provider connection, price or supported connector is assumed by the tutorial.
+
+## Regulatory review prompts — checked 2026-12-07
+
+European Commission sources used as starting points for the new review stage:
+- Legal grounds for processing data: https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/legal-grounds-processing-data_en
+- Obligations, including impact assessments: https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/obligations_en
+
+Indicators describe editorial review priority based on guide and stage. They do not quantify legal probability, decide applicability or certify compliance. Prompts request jurisdiction-specific current research and documented counsel clarification before real-data operation or publication. Version 1 progress is returned to the added regulatory review stage when it previously advanced beyond discovery.

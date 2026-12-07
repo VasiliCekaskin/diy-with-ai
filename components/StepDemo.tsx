@@ -1,5 +1,7 @@
 'use client';
 
+import { TutorialResource } from './TutorialLayout';
+
 /* Plays a demo from lib/demos.ts: a simulated screen + one big caption per step.
  * Plays by itself while it's on screen, loops, and can be paused and stepped through by hand.
  * With "reduce motion" switched on it never moves by itself – visitors click through the steps. */
@@ -31,7 +33,7 @@ export function StepDemo({ locale, demo, folded = false }: { locale: Locale; dem
   function close() { dialog.current?.close(); }
 
   return (
-    <>
+    <TutorialResource>
       <button type="button" className={`demo-thumb${folded ? ' optional' : ''}`} onClick={show} aria-haspopup="dialog">
         <span className={`demo-stage mini os-${preview.os}`} aria-hidden="true"><Screen state={{ ...preview, cursor: { ...preview.cursor, click: false } }} locale={locale} /><span className="demo-thumb-play">▶</span></span>
         <span className="demo-thumb-text">
@@ -44,7 +46,7 @@ export function StepDemo({ locale, demo, folded = false }: { locale: Locale; dem
         <button type="button" className="demo-close" onClick={close} aria-label={tr(locale, 'Schließen', 'Close')}>✕</button>
         {open ? <DemoPlayer locale={locale} demo={demo} /> : null}
       </dialog>
-    </>
+    </TutorialResource>
   );
 }
 

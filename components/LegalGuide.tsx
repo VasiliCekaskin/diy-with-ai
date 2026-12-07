@@ -1,5 +1,7 @@
 'use client';
 
+import { TutorialLayout } from './TutorialLayout';
+
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { STORAGE_KEY as WEBSITE_STORAGE_KEY, agentName, parseSaved, terminalName } from '@/lib/guide';
@@ -208,7 +210,7 @@ export function LegalGuide({ locale }: { locale: Locale }) {
   const [state, setState] = useState<SavedLegalGuide>(initialLegalGuide);
   const [loaded, setLoaded] = useState(false);
   const [finished, setFinished] = useState(false);
-  const section = useRef<HTMLElement>(null);
+  const section = useRef<HTMLDivElement>(null);
 
   function scrollToSection() {
     const el = section.current;
@@ -248,6 +250,29 @@ export function LegalGuide({ locale }: { locale: Locale }) {
         <SeriesStrip locale={locale} current="legal" />
         <p className="eyebrow">{tr(locale, 'Impressum & Datenschutz · 5 Schritte', 'Impressum & privacy policy · 5 steps')}</p>
         <h1>{tr(locale, 'Rechtstexte.', 'Legal texts.')} <span>{tr(locale, 'Erledigt.', 'Sorted.')}</span></h1>
+
+      </div>
+
+      <div ref={section} className="tutorial-anchor" />
+      <TutorialLayout locale={locale} steps={
+      <nav className="stepper" aria-label={tr(locale, 'Schritte', 'Steps')}>
+        <ol>
+          {legalSteps.map((id, i) => {
+            const enabled = id === 'start' || ready;
+            const current = id === state.step && !finished;
+            const done = state.done.includes(id);
+            return (
+              <li key={id} style={{ flexGrow: stepWeight("legal", id) }}>
+                <button type="button" disabled={!enabled} aria-current={current ? 'step' : undefined} className={`${current ? 'current' : ''} ${done ? 'done' : ''}`} onClick={() => go(id)}>
+                  <span className="step-dot" aria-hidden="true">{done ? '✓' : i}</span>
+                  <span className="step-label">{legalStepMeta(locale, id).short}</span><span className="step-min" aria-hidden="true">{stepMinutes("legal", id)}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+      } information={<>
         <details className="more-info">
           <summary>{tr(locale, 'Mehr zu dieser Anleitung: was du brauchst, was du bekommst, was es kostet', 'More about this guide: what you need, what you get, what it costs')}</summary>
         <p className="guide-intro">{tr(locale,
@@ -274,26 +299,10 @@ export function LegalGuide({ locale }: { locale: Locale }) {
               </p>
             </aside>
           </div>
-        </details>
-      </div>
+        </details>      <WhatsNext locale={locale} current="legal" justFinished={finished} />
+      <GuideFaq locale={locale} current="legal" />
+      </>}>
 
-      <nav ref={section} className="stepper" aria-label={tr(locale, 'Schritte', 'Steps')}>
-        <ol>
-          {legalSteps.map((id, i) => {
-            const enabled = id === 'start' || ready;
-            const current = id === state.step && !finished;
-            const done = state.done.includes(id);
-            return (
-              <li key={id} style={{ flexGrow: stepWeight("legal", id) }}>
-                <button type="button" disabled={!enabled} aria-current={current ? 'step' : undefined} className={`${current ? 'current' : ''} ${done ? 'done' : ''}`} onClick={() => go(id)}>
-                  <span className="step-dot" aria-hidden="true">{done ? '✓' : i}</span>
-                  <span className="step-label">{legalStepMeta(locale, id).short}</span><span className="step-min" aria-hidden="true">{stepMinutes("legal", id)}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
 
       {finished && ready ? (
         <section className="step-card finished" aria-live="polite">
@@ -337,8 +346,8 @@ export function LegalGuide({ locale }: { locale: Locale }) {
         </section>
       )}
 
-      <WhatsNext locale={locale} current="legal" justFinished={finished} />
-      <GuideFaq locale={locale} current="legal" />
+      </TutorialLayout>
+
 
       <p className="guide-foot">
         {tr(locale, 'Deine Auswahl bleibt nur in diesem Browser. Diese Seite sieht nichts von deinem Computer, deiner Website oder deinem eRecht24-Konto. DIY with AI arbeitet nicht mit eRecht24 zusammen und bekommt kein Geld dafür. ', 'Your choices stay in this browser only. This page can’t see your computer, your website or your eRecht24 account. DIY with AI isn’t affiliated with eRecht24 and gets no money for recommending it. ')}

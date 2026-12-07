@@ -1,5 +1,7 @@
 'use client';
 
+import { TutorialLayout } from './TutorialLayout';
+
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { STORAGE_KEY as WEBSITE_STORAGE_KEY, agentName, parseSaved, terminalName } from '@/lib/guide';
@@ -174,7 +176,7 @@ export function AdsGuide({ locale }: { locale: Locale }) {
   const [state, setState] = useState<SavedAdsGuide>(initialAdsGuide);
   const [loaded, setLoaded] = useState(false);
   const [finished, setFinished] = useState(false);
-  const section = useRef<HTMLElement>(null);
+  const section = useRef<HTMLDivElement>(null);
 
   function scrollToSection() {
     const el = section.current;
@@ -214,6 +216,29 @@ export function AdsGuide({ locale }: { locale: Locale }) {
         <SeriesStrip locale={locale} current="ads" />
         <p className="eyebrow">{tr(locale, 'Google-Anzeigen (SEA) · 5 Schritte', 'Google Ads (SEA) · 5 steps')}</p>
         <h1>{tr(locale, 'Anzeigen.', 'Ads.')} <span>{tr(locale, 'Die Anfragen bringen.', 'That bring inquiries.')}</span></h1>
+
+      </div>
+
+      <div ref={section} className="tutorial-anchor" />
+      <TutorialLayout locale={locale} steps={
+      <nav className="stepper" aria-label={tr(locale, 'Schritte', 'Steps')}>
+        <ol>
+          {adsSteps.map((id, i) => {
+            const enabled = id === 'start' || ready;
+            const current = id === state.step && !finished;
+            const done = state.done.includes(id);
+            return (
+              <li key={id} style={{ flexGrow: stepWeight("ads", id) }}>
+                <button type="button" disabled={!enabled} aria-current={current ? 'step' : undefined} className={`${current ? 'current' : ''} ${done ? 'done' : ''}`} onClick={() => go(id)}>
+                  <span className="step-dot" aria-hidden="true">{done ? '✓' : i}</span>
+                  <span className="step-label">{adsStepMeta(locale, id).short}</span><span className="step-min" aria-hidden="true">{stepMinutes("ads", id)}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+      } information={<>
         <details className="more-info">
           <summary>{tr(locale, 'Mehr zu dieser Anleitung: was du brauchst, was du bekommst, was es kostet', 'More about this guide: what you need, what you get, what it costs')}</summary>
         <p className="guide-intro">{tr(locale,
@@ -233,26 +258,10 @@ export function AdsGuide({ locale }: { locale: Locale }) {
             </aside>
             <ProHelp locale={locale} />
           </div>
-        </details>
-      </div>
+        </details>      <WhatsNext locale={locale} current="ads" justFinished={finished} />
+      <GuideFaq locale={locale} current="ads" />
+      </>}>
 
-      <nav ref={section} className="stepper" aria-label={tr(locale, 'Schritte', 'Steps')}>
-        <ol>
-          {adsSteps.map((id, i) => {
-            const enabled = id === 'start' || ready;
-            const current = id === state.step && !finished;
-            const done = state.done.includes(id);
-            return (
-              <li key={id} style={{ flexGrow: stepWeight("ads", id) }}>
-                <button type="button" disabled={!enabled} aria-current={current ? 'step' : undefined} className={`${current ? 'current' : ''} ${done ? 'done' : ''}`} onClick={() => go(id)}>
-                  <span className="step-dot" aria-hidden="true">{done ? '✓' : i}</span>
-                  <span className="step-label">{adsStepMeta(locale, id).short}</span><span className="step-min" aria-hidden="true">{stepMinutes("ads", id)}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
 
       {finished && ready ? (
         <section className="step-card finished" aria-live="polite">
@@ -295,8 +304,8 @@ export function AdsGuide({ locale }: { locale: Locale }) {
         </section>
       )}
 
-      <WhatsNext locale={locale} current="ads" justFinished={finished} />
-      <GuideFaq locale={locale} current="ads" />
+      </TutorialLayout>
+
 
       <p className="guide-foot">
         {tr(locale, 'Deine Auswahl bleibt nur in diesem Browser. Diese Seite sieht nichts von deinem Computer, deiner Website oder deinem Google-Ads-Konto. DIY with AI arbeitet nicht mit Google zusammen. ', 'Your choices stay in this browser only. This page can’t see your computer, your website or your Google Ads account. DIY with AI isn’t affiliated with Google. ')}

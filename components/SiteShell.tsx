@@ -2,7 +2,9 @@ import Link from 'next/link';
 import { copy, tr } from '@/lib/i18n';
 import type { Locale } from '@/lib/types';
 import { CertificateLink } from './GuideSeries';
+import { WorkflowLibrary } from './WorkflowLibrary';
 import { LocaleSwitch } from './LocaleSwitch';
+import { GlossaryLinker } from './GlossaryLinker';
 import { WhyThis } from './WhyThis';
 import { TheDeal } from './TheDeal';
 import { Charity } from './Charity';
@@ -38,6 +40,7 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
             <Link href={`/${locale}/guides`}>{c.guides}</Link>
             <Link className="desktop-link" href={`/${locale}#how`}>{c.how}</Link>
             <Link className="desktop-link" href={`/${locale}#about`}>{c.about}</Link>
+            <Link href={`/${locale}/glossary`}>{tr(locale, 'Glossar', 'Glossary')}</Link>
           </nav>
           <LocaleSwitch locale={locale} />
         </div>
@@ -57,10 +60,12 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
           <nav className="footer-legal" aria-label={tr(locale, 'Rechtliches', 'Legal')}>
             <a href={`${MAIN_SITE}/${locale}/impressum`}>{c.imprint}</a>
             <a href={`${MAIN_SITE}/${locale}/datenschutz`}>{c.privacyPolicy}</a>
+            <Link href={`/${locale}/glossary`}>{tr(locale, 'Glossar', 'Glossary')}</Link>
             <span>© {new Date().getFullYear()} · cekask.in</span>
           </nav>
         </div>
       </footer>
+      <GlossaryLinker locale={locale} />
     </>
   );
 }
@@ -175,6 +180,7 @@ export function GuideLibrary({ locale, standalone = false }: { locale: Locale; s
       </div>
       <CertificateLink locale={locale} />
       <QuestPath locale={locale} />
+      <WorkflowLibrary locale={locale} />
       {standalone ? <MoreForCurious locale={locale} /> : null}
     </section>
   );

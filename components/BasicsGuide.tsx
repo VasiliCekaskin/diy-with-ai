@@ -1,5 +1,7 @@
 'use client';
 
+import { TutorialLayout } from './TutorialLayout';
+
 import { useEffect, useRef, useState } from 'react';
 import { FOLDER, agentName, terminalName } from '@/lib/guide';
 import { tr } from '@/lib/i18n';
@@ -171,7 +173,7 @@ export function BasicsGuide({ locale }: { locale: Locale }) {
   const [state, setState] = useState<SavedBasicsGuide>(initialBasicsGuide);
   const [loaded, setLoaded] = useState(false);
   const [finished, setFinished] = useState(false);
-  const section = useRef<HTMLElement>(null);
+  const section = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try { const raw = window.localStorage.getItem(BASICS_STORAGE_KEY); if (raw) setState(parseSavedBasics(JSON.parse(raw))); } catch { /* fresh start */ }
@@ -223,19 +225,12 @@ export function BasicsGuide({ locale }: { locale: Locale }) {
         <SeriesStrip locale={locale} current="basics" />
         <p className="eyebrow">{tr(locale, 'KI-Crashkurs · 4 Lektionen', 'AI crash course · 4 lessons')}</p>
         <h1>{tr(locale, 'KI wie ein Profi.', 'AI like a pro.')} <span>{tr(locale, 'Ohne Technik-Ahnung.', 'No tech skills needed.')}</span></h1>
-        <details className="more-info">
-          <summary>{tr(locale, 'Mehr zu dieser Anleitung: was du brauchst, was du bekommst, was es kostet', 'More about this guide: what you need, what you get, what it costs')}</summary>
-        <p className="guide-intro">{tr(locale,
-          'Wenn du Handyfotos auf einen USB-Stick kopieren kannst, schaffst du das hier. Du musst nichts verstehen – nur mitmachen. Jede Lektion sagt dir genau, was du tust, und woran du merkst, dass du fertig bist. Am Ende kannst du mehr als die meisten – und alles ist bereit für deine Website.',
-          'If you can copy phone photos to a USB stick, you can do this. You don’t need to understand anything – just follow along. Every lesson tells you exactly what to do and how you know you’re done. At the end you can do more than most people – and everything is ready for your website.')}</p>
-        <QuestStart locale={locale} guide="basics" />
-          <DealStrip locale={locale} current="basics" />
-          <GuideDetails locale={locale} current="basics" />
-          <YouWillHave locale={locale} items={outcomes} />
-        </details>
+
       </div>
 
-      <nav ref={section} className="stepper" aria-label={tr(locale, 'Lektionen', 'Lessons')}>
+      <div ref={section} className="tutorial-anchor" />
+      <TutorialLayout locale={locale} steps={
+      <nav className="stepper" aria-label={tr(locale, 'Lektionen', 'Lessons')}>
         <ol>
           {basicsSteps.map((id, i) => {
             const enabled = id === 'start' || ready;
@@ -252,6 +247,20 @@ export function BasicsGuide({ locale }: { locale: Locale }) {
           })}
         </ol>
       </nav>
+      } information={<>
+        <details className="more-info">
+          <summary>{tr(locale, 'Mehr zu dieser Anleitung: was du brauchst, was du bekommst, was es kostet', 'More about this guide: what you need, what you get, what it costs')}</summary>
+        <p className="guide-intro">{tr(locale,
+          'Wenn du Handyfotos auf einen USB-Stick kopieren kannst, schaffst du das hier. Du musst nichts verstehen – nur mitmachen. Jede Lektion sagt dir genau, was du tust, und woran du merkst, dass du fertig bist. Am Ende kannst du mehr als die meisten – und alles ist bereit für deine Website.',
+          'If you can copy phone photos to a USB stick, you can do this. You don’t need to understand anything – just follow along. Every lesson tells you exactly what to do and how you know you’re done. At the end you can do more than most people – and everything is ready for your website.')}</p>
+        <QuestStart locale={locale} guide="basics" />
+          <DealStrip locale={locale} current="basics" />
+          <GuideDetails locale={locale} current="basics" />
+          <YouWillHave locale={locale} items={outcomes} />
+        </details>      <WhatsNext locale={locale} current="basics" justFinished={finished} />
+      <GuideFaq locale={locale} current="basics" />
+      </>}>
+
 
       {finished && ready ? (
         <section className="step-card finished" aria-live="polite">
@@ -290,8 +299,8 @@ export function BasicsGuide({ locale }: { locale: Locale }) {
         </section>
       )}
 
-      <WhatsNext locale={locale} current="basics" justFinished={finished} />
-      <GuideFaq locale={locale} current="basics" />
+      </TutorialLayout>
+
 
       <p className="guide-foot">
         {tr(locale, 'Deine Auswahl und Häkchen bleiben nur in diesem Browser. Diese Seite sieht nichts von deinem Computer oder deinen Konten. DIY with AI arbeitet nicht mit Anthropic oder OpenAI zusammen. ', 'Your choices and ticks stay in this browser only. This page can’t see your computer or your accounts. DIY with AI isn’t affiliated with Anthropic or OpenAI. ')}

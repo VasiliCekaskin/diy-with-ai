@@ -1,0 +1,24 @@
+task: connected_workflow_guides
+level: L2
+objective: Three bilingual guides for existing-tool booking, lead handoff, and structured intake.
+verified_rules:
+  - AGENTS.md requires browser-local progress, bilingual copy, approval gates, no secret collection.
+  - TutorialLayout provides step navigation and collapsible references.
+  - Website series and certificate remain defined by lib/series.ts.
+affected_components:
+  - lib/workflow-guides.ts
+  - components/WorkflowGuide.tsx
+  - components/WorkflowLibrary.tsx
+  - components/SiteShell.tsx
+  - app/[lang]/guides/workflows/[workflow]/page.tsx
+  - app/globals.css
+  - tests/workflow-guides.test.ts
+acceptance:
+  - Each guide works from the library with either a DIY website or an existing environment.
+  - Prompts cover discovery, supported integration choice, fictional tests, approval, launch, recovery and operations.
+  - Local progress validates corrupt storage and never implies machine verification.
+  - Existing setup, copy controls and sidebar layout are reused.
+  - Completion collects operating prompts and confirmed milestones.
+verification:
+  - npm run verify
+  - browser checks of navigation, saved progress, prompt generation and mobile layout

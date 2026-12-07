@@ -1,0 +1,21 @@
+task: workflow_legal_review
+level: L2
+objective: Add regulatory discovery and visible qualitative legal review indicators to all connected-workflow guides.
+verified_rules:
+  - AGENTS.md requires local self-confirmations to be distinguished from machine verification.
+  - Existing workflow prompts require approval before real data and publishing.
+affected_components:
+  - lib/workflow-guides.ts
+  - components/WorkflowGuide.tsx
+  - app/globals.css
+  - tests/workflow-guides.test.ts
+  - docs/provider-research.md
+acceptance:
+  - Regulatory review follows discovery and precedes design.
+  - All stages show a qualitative heuristic with its reason and limits.
+  - Publishing and sensitive intake show a prominent lawyer warning.
+  - AI prompts research jurisdiction, authoritative sources, uncertainties and counsel questions without declaring compliance.
+  - Older saved progress returns to the new review and requires renewed downstream confirmation.
+verification:
+  - npm run verify
+  - Browser migration and warning checks

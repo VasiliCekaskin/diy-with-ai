@@ -1,5 +1,7 @@
 'use client';
 
+import { TutorialLayout } from './TutorialLayout';
+
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { STORAGE_KEY as WEBSITE_STORAGE_KEY, agentName, officialLinks, parseSaved, terminalName } from '@/lib/guide';
@@ -180,7 +182,7 @@ export function SeoGuide({ locale }: { locale: Locale }) {
   const [state, setState] = useState<SavedSeoGuide>(initialSeoGuide);
   const [loaded, setLoaded] = useState(false);
   const [finished, setFinished] = useState(false);
-  const section = useRef<HTMLElement>(null);
+  const section = useRef<HTMLDivElement>(null);
 
   function scrollToSection() {
     const el = section.current;
@@ -220,6 +222,29 @@ export function SeoGuide({ locale }: { locale: Locale }) {
         <SeriesStrip locale={locale} current="seo" />
         <p className="eyebrow">{tr(locale, 'Bei Google gefunden werden · 5 Schritte', 'Get found on Google · 5 steps')}</p>
         <h1>{tr(locale, 'Bei Google.', 'On Google.')} <span>{tr(locale, 'Gefunden.', 'Found.')}</span></h1>
+
+      </div>
+
+      <div ref={section} className="tutorial-anchor" />
+      <TutorialLayout locale={locale} steps={
+      <nav className="stepper" aria-label={tr(locale, 'Schritte', 'Steps')}>
+        <ol>
+          {seoSteps.map((id, i) => {
+            const enabled = id === 'start' || ready;
+            const current = id === state.step && !finished;
+            const done = state.done.includes(id);
+            return (
+              <li key={id} style={{ flexGrow: stepWeight("seo", id) }}>
+                <button type="button" disabled={!enabled} aria-current={current ? 'step' : undefined} className={`${current ? 'current' : ''} ${done ? 'done' : ''}`} onClick={() => go(id)}>
+                  <span className="step-dot" aria-hidden="true">{done ? '✓' : i}</span>
+                  <span className="step-label">{seoStepMeta(locale, id).short}</span><span className="step-min" aria-hidden="true">{stepMinutes("seo", id)}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+      } information={<>
         <details className="more-info">
           <summary>{tr(locale, 'Mehr zu dieser Anleitung: was du brauchst, was du bekommst, was es kostet', 'More about this guide: what you need, what you get, what it costs')}</summary>
         <p className="guide-intro">{tr(locale,
@@ -243,26 +268,10 @@ export function SeoGuide({ locale }: { locale: Locale }) {
               </p>
             </aside>
           </div>
-        </details>
-      </div>
+        </details>      <WhatsNext locale={locale} current="seo" justFinished={finished} />
+      <GuideFaq locale={locale} current="seo" />
+      </>}>
 
-      <nav ref={section} className="stepper" aria-label={tr(locale, 'Schritte', 'Steps')}>
-        <ol>
-          {seoSteps.map((id, i) => {
-            const enabled = id === 'start' || ready;
-            const current = id === state.step && !finished;
-            const done = state.done.includes(id);
-            return (
-              <li key={id} style={{ flexGrow: stepWeight("seo", id) }}>
-                <button type="button" disabled={!enabled} aria-current={current ? 'step' : undefined} className={`${current ? 'current' : ''} ${done ? 'done' : ''}`} onClick={() => go(id)}>
-                  <span className="step-dot" aria-hidden="true">{done ? '✓' : i}</span>
-                  <span className="step-label">{seoStepMeta(locale, id).short}</span><span className="step-min" aria-hidden="true">{stepMinutes("seo", id)}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
 
       {finished && ready ? (
         <section className="step-card finished" aria-live="polite">
@@ -304,8 +313,8 @@ export function SeoGuide({ locale }: { locale: Locale }) {
         </section>
       )}
 
-      <WhatsNext locale={locale} current="seo" justFinished={finished} />
-      <GuideFaq locale={locale} current="seo" />
+      </TutorialLayout>
+
 
       <p className="guide-foot">
         {tr(locale, 'Deine Auswahl bleibt nur in diesem Browser. Diese Seite sieht nichts von deinem Computer, deiner Website oder deinem Google-Konto. ', 'Your choices stay in this browser only. This page can’t see your computer, your website or your Google account. ')}
